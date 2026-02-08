@@ -1,0 +1,16 @@
+#! /bin/bash
+
+# build cleaning
+
+rm -rf ../data_gen/build
+
+#================================================#
+
+# data cleaning
+
+dir="../data"
+
+for file in "$dir"/*
+do
+    > "$file"
+done

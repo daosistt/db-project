@@ -1,0 +1,56 @@
+#! /bin/bash
+
+# Data generation
+
+generate_data() {
+    if [ -d "../gen/build" ]; then
+        echo "[ WARNING ] Build directory already exists. Removing..."
+        ./clean
+    fi
+
+    mkdir ../gen/build
+    cmake -S ../gen -B ../gen/build || return 1
+    cmake --build ../gen/build || return 1
+
+    (cd ../gen/build && ./data_generation) || return 1
+}
+
+if generate_data; then
+    echo "[ SUCCESS ] Data was generated"
+else
+    echo "[ ERROR ] Data wasn't generated" >&2
+    ./clean
+    exit 1
+fi
+
+#================================================#
+
+# Data-insertion paths
+
+full_path=$(pwd)
+
+file="../source/insert.sql"
+
+update_path() {
+    local table=$1
+    
+    if sed -i "s|FROM '[^']*/data/${table}.csv'|FROM '${full_path}/../data/${table}.csv'|g" "$file"
+    then
+        echo "[ INFO ] Path in insert.sql was updated"
+    else
+        echo "[ ERROR ] Update path in insert.sql" >&2
+        return 1
+    fi
+}
+
+update_path "stations"
+update_path "trains"
+update_path "routes"
+update_path "railways"
+
+update_path "companies"
+update_path "products"
+update_path "company_routes"
+
+update_path "passengers"
+update_path "tickets"
